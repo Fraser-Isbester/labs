@@ -145,6 +145,12 @@ export const LANDING_HTML = `<!DOCTYPE html>
       <p class="card-desc">Open-source LLM inference on llm-d, with a trace of every request for every customer.</p>
       <span class="card-link">/labs/muncheni →</span>
     </a>
+    <a class="card" href="/labs/airspace/">
+      <span class="card-emoji">🛩️</span>
+      <div class="card-title">airspace</div>
+      <p class="card-desc">A 3D map of United States airspace from official FAA, NOAA and USGS data.</p>
+      <span class="card-link">/labs/airspace →</span>
+    </a>
   </div>
 
   <footer>
