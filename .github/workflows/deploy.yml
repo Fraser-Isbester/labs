@@ -49,15 +49,9 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
 
       # Assets-only Worker serving the static splash on isbester.com + www.
-      # Its custom domains replace the parked apex/www A records; wrangler
-      # does that automatically when not attached to a TTY.
+      # Custom domains create their own DNS records; Cloudflare refuses
+      # (409, code 100117) while ordinary A/CNAME records exist for the host.
       - name: Deploy apex splash to Cloudflare Workers
         run: npx wrangler deploy --config apex/wrangler.jsonc
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          # TEMPORARY: wrangler drops the Cloudflare API's error code/message when
-          # a custom-domain trigger fails. Debug + unsanitized logging prints the raw
-          # API responses (wrangler always strips the Authorization header; Actions
-          # also masks the secret). Remove once the custom-domain failure is fixed.
-          WRANGLER_LOG: debug
-          WRANGLER_LOG_SANITIZE: 'false'
