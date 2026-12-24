@@ -27,13 +27,13 @@ export const TOOLS = [
   {
     slug: "scry",
     description: "A Kubernetes ops agent harness.",
-    served: "soon",
+    served: "worker",
     accent: ["#6d3fa6", "#c6a5f2"],
   },
   {
     slug: "tusk",
     description: "A terminal UI for monitoring PostgreSQL.",
-    served: "pages",
+    served: "worker",
     accent: ["#2a5caa", "#8db8f2"],
   },
   {
@@ -45,13 +45,13 @@ export const TOOLS = [
   {
     slug: "inferenced",
     description: "Track and limit what coding agents spend.",
-    served: "pages",
+    served: "worker",
     accent: ["#0b6b66", "#5fcbc2"],
   },
   {
     slug: "cloudsql-autoscaler",
     description: "Scale Cloud SQL instances with their load.",
-    served: "pages",
+    served: "worker",
     accent: ["#855600", "#ecbc4f"],
   },
   {
