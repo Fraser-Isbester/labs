@@ -1,0 +1,30 @@
+/* What every page under /labs shares. The font is declared by whoever serves it. */
+:root {
+  --paper: #fff;
+  --ink: #17181a;
+  --ink-2: #565a60;
+  --rule: #e2e3e5;
+  --wash: #f4f4f5;
+  --sans: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --gutter: max(1.25rem, 4vw);
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --paper: #131416;
+  --ink: #eeeff0;
+  --ink-2: #a4a8ae;
+  --rule: #2c2e32;
+  --wash: #1c1e21;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --paper: #131416;
+    --ink: #eeeff0;
+    --ink-2: #a4a8ae;
+    --rule: #2c2e32;
+    --wash: #1c1e21;
+    color-scheme: dark;
+  }
+}

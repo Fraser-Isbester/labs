@@ -1,0 +1,50 @@
+/* Starlight, reduced: one paper, hairlines, the tool's accent on links and marks only. */
+:root, :root[data-theme="light"], :root[data-theme="dark"] {
+  --sl-font: var(--sans);
+  --sl-font-mono: var(--mono);
+  --sl-color-black: var(--paper);
+  --sl-color-white: var(--ink);
+  --sl-color-gray-1: var(--ink);
+  --sl-color-gray-2: var(--ink);
+  --sl-color-gray-3: var(--ink-2);
+  --sl-color-gray-4: var(--ink-2);
+  --sl-color-gray-5: var(--rule);
+  --sl-color-gray-6: var(--wash);
+  --sl-color-gray-7: var(--wash);
+  --sl-color-bg: var(--paper);
+  --sl-color-bg-nav: var(--paper);
+  --sl-color-bg-sidebar: var(--paper);
+  --sl-color-bg-inline-code: var(--wash);
+  --sl-color-hairline: var(--rule);
+  --sl-color-hairline-light: var(--rule);
+  --sl-color-hairline-shade: var(--rule);
+  --sl-color-text: var(--ink);
+  --sl-color-accent: var(--accent);
+  --sl-color-accent-high: var(--accent);
+  --sl-color-accent-low: color-mix(in oklab, var(--accent) 14%, var(--paper));
+  --sl-color-text-accent: var(--accent);
+  --sl-color-text-invert: var(--paper);
+  --sl-text-h1: 2.25rem;
+  --sl-text-h2: 1.5rem;
+  --sl-text-h3: 1.1875rem;
+  --sl-line-height: 1.65;
+  --sl-content-width: 44rem;
+  --sl-sidebar-width: 16rem;
+  --sl-shadow-sm: none;
+  --sl-shadow-md: none;
+}
+h1, .sl-markdown-content :is(h2, h3, h4) { letter-spacing: -.015em; text-wrap: balance; }
+.sl-markdown-content h2:not(:first-child) { margin-top: 2.5rem; }
+.sl-markdown-content :is(td, th) { vertical-align: top; }
+
+/* The sidebar marks the page you are on with weight and colour, not a filled pill. */
+.sidebar-content a[aria-current="page"], .sidebar-content a[aria-current="page"]:is(:hover, :focus) {
+  background: none;
+  color: var(--accent);
+  font-weight: 600;
+}
+.sidebar-content .large { font-size: var(--sl-text-sm); font-weight: 600; color: var(--ink-2); }
+.pagination-links a { border-radius: 4px; }
+.right-sidebar h2 { font-size: var(--sl-text-sm); }
+/* A flag or command name in a table stays in one piece. */
+.sl-markdown-content :is(th, td:first-child) code { white-space: nowrap; }

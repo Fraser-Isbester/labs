@@ -1,0 +1,93 @@
+---
+// A tool's front page: one sentence, one command, one picture. Nothing else goes here;
+// if it needs explaining, it is a docs page.
+//
+//   title     the sentence. What it lets you do, not what it is
+//   install   the command that installs it
+//   start     the docs page to begin with, relative to the site root
+//   slots     default: one short paragraph. "picture": the tool's real output
+import "./font.css";
+import "./base.css";
+import "./page.css";
+import { tool } from "virtual:labs/tool";
+import Crumb from "./Crumb.astro";
+
+const { title, install, start = "start/", image } = Astro.props;
+const root = `/labs/${tool.slug}/`;
+const heading = `${tool.slug}: ${title.replace(/\.$/, "")}`;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{heading}</title>
+    <meta name="description" content={tool.description} />
+    <link rel="canonical" href={new URL(root, Astro.site)} />
+    <link rel="icon" href={`${root}favicon.svg`} type="image/svg+xml" />
+    <meta property="og:title" content={heading} />
+    <meta property="og:description" content={tool.description} />
+    {image && <meta property="og:image" content={new URL(image, Astro.site)} />}
+    <meta name="twitter:card" content={image ? "summary_large_image" : "summary"} />
+    <style is:inline set:html={tool.css} />
+    {/* The docs' theme choice holds here too; without one, the system decides. */}
+    <script is:inline>
+      try {
+        const theme = localStorage.getItem("starlight-theme");
+        if (theme) document.documentElement.dataset.theme = theme;
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <header class="bar">
+      <Crumb {tool} />
+      <nav>
+        <a href={root + start}>Docs</a>
+        <a href={tool.repo}>GitHub</a>
+      </nav>
+    </header>
+
+    <main>
+      <div class="pitch">
+        <h1>{title}</h1>
+        <div class="lede"><slot /></div>
+        <div class="install">
+          <code>{install}</code>
+          <button type="button" data-copy={install}>Copy</button>
+        </div>
+        <p><a class="start" href={root + start}>Get started</a></p>
+      </div>
+      <div class="field"><slot name="picture" /></div>
+    </main>
+
+    <script>
+      const button = document.querySelector<HTMLButtonElement>("[data-copy]")!;
+      button.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(button.dataset.copy!);
+          button.textContent = "Copied";
+        } catch {
+          getSelection()?.selectAllChildren(button.previousElementSibling!);
+          button.textContent = "Selected";
+        }
+        setTimeout(() => (button.textContent = "Copy"), 1600);
+      });
+    </script>
+  </body>
+</html>
+
+<style>
+  body { min-height: 100svh; display: flex; flex-direction: column; }
+  main { flex: 1; display: flex; flex-direction: column; }
+  .pitch { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; justify-items: start; padding: clamp(2rem, 5vw, 4rem) var(--gutter) clamp(2.25rem, 4vw, 3.25rem); }
+  h1 { max-width: 18ch; }
+  .lede { max-width: 36rem; font-size: 1.1875rem; color: var(--ink-2); }
+  .install { display: flex; max-width: 100%; border: 1px solid var(--rule); border-radius: 6px; background: var(--wash); }
+  .install code { overflow-x: auto; padding: 0.8rem 1rem; font: 0.9375rem/1.5 var(--mono); white-space: nowrap; }
+  .install button { flex: none; min-width: 5.5rem; padding-inline: 1rem; border: 0; border-left: 1px solid var(--rule); border-radius: 0 5px 5px 0; background: none; color: var(--ink-2); font: 500 0.9375rem var(--sans); cursor: pointer; }
+  .install button:hover { color: var(--ink); }
+  .start { color: var(--accent); font-weight: 600; }
+  .field { flex: 1; background: var(--field); padding: clamp(1rem, 2vw, 1.75rem) var(--gutter) 0; }
+  .field :global(img) { display: block; width: 100%; max-width: 90rem; height: auto; margin-inline: auto; }
+</style>
