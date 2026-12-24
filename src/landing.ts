@@ -16,14 +16,14 @@ function row({ slug, description, served, accent: [light, dark], field }: Tool):
 }
 
 export function landing(missing = false): string {
-  const title = missing ? "Nothing here" : "Labs";
-  const lede = missing ? "That page does not exist. These do." : "Open-source tools by Fraser Isbester.";
+  const title = missing ? "Page not found" : "Labs";
+  const lede = missing ? "These are the tools." : "Open-source tools by Fraser Isbester.";
   return `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${missing ? "Not found" : "Labs: open-source tools by Fraser Isbester"}</title>
+<title>${missing ? "Page not found" : "Labs: open-source tools by Fraser Isbester"}</title>
 <meta name="description" content="Open-source tools by Fraser Isbester.">
 ${missing ? "" : '<link rel="canonical" href="https://fraser.isbester.com/labs">'}
 <style>${font}${base}${page}${own}</style>

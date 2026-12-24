@@ -1,5 +1,5 @@
 import font from "../theme/fonts/instrument-sans.woff2";
-import { TOOLS } from "../theme/tools.js";
+import { TOOLS, type Tool } from "../theme/tools.js";
 import { FONT_PATH, landing } from "./landing";
 
 const PAGES_ORIGIN = "https://fraser-isbester.github.io";
@@ -32,7 +32,7 @@ export default {
     // is what makes relative links resolve.
     if (!inLabs || !rest) return Response.redirect(`${url.origin}/labs/${slug}${rest ?? "/"}${url.search}`, 301);
 
-    if (tool.served === "pages") return proxyPages(request, `/${slug}${rest}${url.search}`, url.origin);
+    if (tool.served === "pages") return proxyPages(request, tool, rest + url.search, url.origin);
     return html(landing(true), 404);
   },
 };
@@ -53,15 +53,21 @@ async function resume(request: Request, env: Env): Promise<Response> {
   return new Response(asset.body, { status: asset.status, headers });
 }
 
-/** Transitional: goes away with the last `served: "pages"` in theme/tools.js. */
-async function proxyPages(request: Request, path: string, origin: string): Promise<Response> {
+/** For the tools still marked `served: "pages"` in theme/tools.js. */
+async function proxyPages(request: Request, tool: Tool, rest: string, origin: string): Promise<Response> {
   if (request.method !== "GET" && request.method !== "HEAD") return new Response(null, { status: 405 });
+  const path = `/${tool.slug}${rest}`;
   const headers = new Headers();
   for (const name of ["accept", "accept-encoding", "if-none-match", "if-modified-since", "if-range", "range"]) {
     const value = request.headers.get(name);
     if (value) headers.set(name, value);
   }
   const upstream = await fetch(PAGES_ORIGIN + path, { method: request.method, headers, redirect: "manual" });
+
+  // A route inside the app, not a missing file: an extension means an asset.
+  if (tool.spa && upstream.status === 404 && !/\.[^/]+$/.test(new URL(path, PAGES_ORIGIN).pathname)) {
+    return fetch(`${PAGES_ORIGIN}/${tool.slug}/index.html`, { method: request.method });
+  }
 
   // GitHub redirects to its own host, for a missing slash for example. Stay on ours.
   const location = upstream.headers.get("Location");

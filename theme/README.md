@@ -4,6 +4,9 @@ Every tool's site is Astro Starlight with this theme, on its own Worker at
 `fraser.isbester.com/labs/<tool>`. They share the header, type, layout and docs chrome. A tool
 brings its colour, its picture and its words.
 
+airspace and pickleball are apps, not tools to install. `/labs/<slug>/` opens them directly and they
+do not get a site.
+
 Working example: [cgraph's `site/`](https://github.com/Fraser-Isbester/cgraph/tree/main/site).
 
 ## The entry page
@@ -24,8 +27,8 @@ No feature grid, no badges, no second section. If it needs explaining, it is a d
    | `public/favicon.svg` | the tool's mark |
    | `src/pages/index.astro` | the sentence, the paragraph, the command and the picture |
 
-3. Write the docs in `src/content/docs`, starting with `start.md`. Group the sidebar as *Use it*,
-   *Understand it*, *Look it up*.
+3. Write the docs in `src/content/docs`, starting with `start.md`. Group the sidebar as *Guides*,
+   *Concepts*, *Reference*, and give pages and headings plain names: *Tools*, not *What it can ask*.
 4. Generate what can be generated and commit the result, so that building a site needs only Node.
    For a command line, put this line in `cli.md` and run `labs-cli-docs <binary> <page>`:
 
