@@ -27,7 +27,7 @@ function resolves(/** @type {URL} */ url) {
   if (existsSync(file) && statSync(file).isDirectory()) file = join(file, "index.html");
   if (!existsSync(file)) return false;
   const id = decodeURIComponent(url.hash.slice(1));
-  return !id || id === "_top" || readFileSync(file, "utf8").includes(`id="${id}"`);
+  return !id || id === "_top" || readFileSync(file, "utf8").includes(` id="${id}"`);
 }
 
 if (!pages.length || broken.length) {

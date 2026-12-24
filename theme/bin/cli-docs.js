@@ -44,7 +44,8 @@ function main() {
   const help = (/** @type {string[]} */ path) => {
     const run = spawnSync(resolve(binary), [...path, "--help"], { encoding: "utf8", env: { ...process.env, NO_COLOR: "1", COLUMNS: "96" } });
     if (run.error) throw run.error;
-    // Go's flag package prints help to stderr, and some versions exit with 2.
+    if (run.status !== 0) throw new Error(`${[binary, ...path].join(" ")} --help failed: ${run.stderr.trim()}`);
+    // Go's flag package prints help to stderr.
     const text = (run.stdout || run.stderr).replaceAll("\r\n", "\n");
     if (!text.trim()) throw new Error(`${[binary, ...path].join(" ")} --help printed nothing`);
     return text;

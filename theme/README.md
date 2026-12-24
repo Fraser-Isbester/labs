@@ -70,8 +70,10 @@ The order matters. The labs Worker keeps proxying the old site until the new one
 2. Merge the tool's site. Its Worker's route, `/labs/<tool>*`, is more specific than the labs
    Worker's and wins as soon as it deploys.
 3. Check the live site, then change `served` to `"worker"` in `tools.js`.
-4. Delete the tool's Pages workflow and turn Pages off. To roll back before this step, delete the
-   Worker's route and the proxy takes over again.
+4. Delete the tool's Pages workflow and turn Pages off.
+
+To roll back before step 4, first make sure `served` is `"pages"` and that labs has deployed. Then
+delete the tool's Worker route, and the proxy takes over again.
 
 ## Change the theme
 

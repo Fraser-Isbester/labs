@@ -35,7 +35,6 @@ export function site(slug, { sidebar, branch = "main", starlight: extra = {} }) 
         favicon: "/favicon.svg",
         sidebar,
         editLink: { baseUrl: `${tool.repo}/edit/${branch}/site/` },
-        head: [{ tag: "style", content: css }],
         expressiveCode: {
           defaultProps: { frame: "none" },
           themes: ["github-dark-default", "github-light-default"],
@@ -47,6 +46,7 @@ export function site(slug, { sidebar, branch = "main", starlight: extra = {} }) 
           },
         },
         ...extra,
+        head: [{ tag: "style", content: css }, ...(extra.head ?? [])],
         customCss: ["labs/theme/font.css", "labs/theme/base.css", "labs/theme/docs.css", ...(extra.customCss ?? [])],
         components: {
           SiteTitle: "labs/theme/SiteTitle.astro",

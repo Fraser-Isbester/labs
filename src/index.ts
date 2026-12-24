@@ -57,7 +57,7 @@ async function resume(request: Request, env: Env): Promise<Response> {
 async function proxyPages(request: Request, path: string, origin: string): Promise<Response> {
   if (request.method !== "GET" && request.method !== "HEAD") return new Response(null, { status: 405 });
   const headers = new Headers();
-  for (const name of ["accept", "accept-encoding", "if-none-match", "if-modified-since", "range"]) {
+  for (const name of ["accept", "accept-encoding", "if-none-match", "if-modified-since", "if-range", "range"]) {
     const value = request.headers.get(name);
     if (value) headers.set(name, value);
   }
