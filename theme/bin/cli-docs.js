@@ -26,7 +26,7 @@ export function reference(name, help, top) {
   const out = [];
   const visit = (/** @type {string[]} */ path, /** @type {string[] | undefined} */ children) => {
     const text = help(path);
-    out.push(`## ${[name, ...path].join(" ")}\n\n\`\`\`text\n${text.trimEnd()}\n\`\`\`\n`);
+    out.push(`## ${[name, ...path].join(" ")}\n\n\`\`\`text wrap\n${text.replace(/[ \t]+$/gm, "").trimEnd()}\n\`\`\`\n`);
     for (const child of children ?? commandsIn(text)) visit([...path, child], undefined);
   };
   visit([], top);
