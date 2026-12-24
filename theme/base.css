@@ -7,7 +7,10 @@
   --wash: #f4f4f5;
   --sans: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
-  --gutter: max(1.25rem, 4vw);
+  /* The page is one centred column, 72rem wide. */
+  --gutter: max(1.25rem, calc((100% - 72rem) / 2));
+  /* Sits on the rim of a screenshot, whatever its own colours are. */
+  --edge: rgb(0 0 0 / .1);
   color-scheme: light;
 }
 :root[data-theme="dark"] {
@@ -16,6 +19,7 @@
   --ink-2: #a4a8ae;
   --rule: #2c2e32;
   --wash: #1c1e21;
+  --edge: rgb(255 255 255 / .12);
   color-scheme: dark;
 }
 @media (prefers-color-scheme: dark) {
@@ -25,6 +29,7 @@
     --ink-2: #a4a8ae;
     --rule: #2c2e32;
     --wash: #1c1e21;
+    --edge: rgb(255 255 255 / .12);
     color-scheme: dark;
   }
 }

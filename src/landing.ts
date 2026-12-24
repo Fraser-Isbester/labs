@@ -7,8 +7,8 @@ export const FONT_PATH = "/labs/instrument-sans.woff2";
 
 const font = `@font-face{font-family:"Instrument Sans";src:url("${FONT_PATH}") format("woff2");font-weight:400 700;font-display:swap}`;
 
-function row({ slug, description, served, accent: [light, dark], field }: Tool): string {
-  const style = `--light:${light};--dark:${dark};--field:${field}`;
+function row({ slug, description, served, accent: [light, dark] }: Tool): string {
+  const style = `--light:${light};--dark:${dark}`;
   const body = `<span class="name" translate="no">${slug}</span><span class="what">${description}</span>`;
   return served === "soon"
     ? `<li style="${style}"><div class="row">${body}<span class="soon">Soon</span></div></li>`

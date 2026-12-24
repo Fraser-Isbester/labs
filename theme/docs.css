@@ -48,3 +48,4 @@ h1, .sl-markdown-content :is(h2, h3, h4) { letter-spacing: -.015em; text-wrap: b
 .right-sidebar h2 { font-size: var(--sl-text-sm); }
 /* A flag or command name in a table stays in one piece. */
 .sl-markdown-content :is(th, td:first-child) code { white-space: nowrap; }
+.sl-markdown-content img { border-radius: 8px; outline: 1px solid var(--edge); outline-offset: -1px; }

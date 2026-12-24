@@ -18,10 +18,10 @@ export function site(slug, { sidebar, branch = "main", starlight: extra = {} }) 
 
   const [light, dark] = entry.accent;
   const css =
-    `:root{--accent:${light};--field:${entry.field}}` +
+    `:root{--accent:${light}}` +
     `:root[data-theme="dark"]{--accent:${dark}}` +
     `@media(prefers-color-scheme:dark){:root:not([data-theme]){--accent:${dark}}}`;
-  const tool = { ...entry, repo: `${OWNER}/${slug}`, css };
+  const tool = { ...entry, repo: `${OWNER}/${slug}`, css, sidebar };
 
   return {
     site: "https://fraser.isbester.com",

@@ -1,20 +1,36 @@
 ---
-// A tool's front page: one sentence, one command, one picture. Nothing else goes here;
-// if it needs explaining, it is a docs page.
+// A tool's front page: its name, one sentence, how to install it, and one real screenshot.
+// If something needs explaining, it is a docs page.
 //
-//   title     the sentence. What it lets you do, not what it is
+//   title     the sentence. What the tool is or does, in plain words
 //   install   the command that installs it
 //   start     the docs page to begin with, relative to the site root
-//   slots     default: one short paragraph. "picture": the tool's real output
+//   image     the picture for link previews
+//   slots     default: one short paragraph. "picture": a screenshot of the running tool, never a
+//             drawing of it; give an image the class "wide" or "narrow" to show it only on
+//             large or small screens. "caption": what the screenshot shows
 import "./font.css";
 import "./base.css";
 import "./page.css";
+import { getCollection } from "astro:content";
 import { tool } from "virtual:labs/tool";
 import Crumb from "./Crumb.astro";
 
 const { title, install, start = "start/", image } = Astro.props;
 const root = `/labs/${tool.slug}/`;
 const heading = `${tool.slug}: ${title.replace(/\.$/, "")}`;
+
+// The docs index is the sidebar, so it never needs writing.
+const titles = new Map((await getCollection("docs")).map((page) => [page.id, page.data.title]));
+const groups = tool.sidebar
+  .filter((group) => Array.isArray(group.items))
+  .map(({ label, items }) => ({
+    label,
+    pages: items
+      .map((item) => (typeof item === "string" ? { slug: item } : item))
+      .filter((item) => item.slug)
+      .map((item) => ({ href: `${root}${item.slug}/`, title: item.label ?? titles.get(item.slug) })),
+  }));
 ---
 
 <!doctype html>
@@ -50,15 +66,27 @@ const heading = `${tool.slug}: ${title.replace(/\.$/, "")}`;
 
     <main>
       <div class="pitch">
-        <h1>{title}</h1>
-        <div class="lede"><slot /></div>
-        <div class="install">
-          <code>{install}</code>
-          <button type="button" data-copy={install}>Copy</button>
+        <h1><span translate="no">{tool.slug}</span> <span class="what">{title}</span></h1>
+        <div class="how">
+          <div class="lede"><slot /></div>
+          <div class="install">
+            <code>{install}</code>
+            <button type="button" data-copy={install}>Copy</button>
+          </div>
         </div>
-        <p><a class="start" href={root + start}>Get started</a></p>
       </div>
-      <div class="field"><slot name="picture" /></div>
+      <figure>
+        <slot name="picture" />
+        {Astro.slots.has("caption") && <figcaption><slot name="caption" /></figcaption>}
+      </figure>
+      <nav class="docs" aria-label="Documentation">
+        {groups.map(({ label, pages }) => (
+          <div>
+            <h2>{label}</h2>
+            <ul>{pages.map((page) => <li><a href={page.href}>{page.title}</a></li>)}</ul>
+          </div>
+        ))}
+      </nav>
     </main>
 
     <script>
@@ -78,16 +106,27 @@ const heading = `${tool.slug}: ${title.replace(/\.$/, "")}`;
 </html>
 
 <style>
-  body { min-height: 100svh; display: flex; flex-direction: column; }
-  main { flex: 1; display: flex; flex-direction: column; }
-  .pitch { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; justify-items: start; padding: clamp(2rem, 5vw, 4rem) var(--gutter) clamp(2.25rem, 4vw, 3.25rem); }
-  h1 { max-width: 18ch; }
-  .lede { max-width: 36rem; font-size: 1.1875rem; color: var(--ink-2); }
-  .install { display: flex; max-width: 100%; border: 1px solid var(--rule); border-radius: 6px; background: var(--wash); }
-  .install code { overflow-x: auto; padding: 0.8rem 1rem; font: 0.9375rem/1.5 var(--mono); white-space: nowrap; }
-  .install button { flex: none; min-width: 5.5rem; padding-inline: 1rem; border: 0; border-left: 1px solid var(--rule); border-radius: 0 5px 5px 0; background: none; color: var(--ink-2); font: 500 0.9375rem var(--sans); cursor: pointer; }
+  .pitch { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 1.5rem 3rem; padding-block: clamp(2rem, 5vw, 4rem) clamp(2rem, 4vw, 3rem); }
+  h1 span { display: block; }
+  .what { max-width: 22ch; color: var(--ink-2); font-weight: 500; }
+  .how { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; justify-items: start; align-content: end; }
+  .lede { max-width: 32rem; color: var(--ink-2); text-wrap: pretty; }
+  .install { display: flex; max-width: 100%; border: 1px solid var(--rule); border-radius: 8px; }
+  .install code { overflow-x: auto; padding: 0.7rem 0 0.7rem 0.9rem; font: 0.875rem/1.5 var(--mono); white-space: nowrap; }
+  .install button { flex: none; min-width: 5.25rem; min-height: 2.75rem; padding-inline: 0.9rem; border: 0; border-radius: 7px; background: none; color: var(--ink-2); font: 0.875rem var(--sans); cursor: pointer; }
   .install button:hover { color: var(--ink); }
-  .start { color: var(--accent); font-weight: 600; }
-  .field { flex: 1; background: var(--field); padding: clamp(1rem, 2vw, 1.75rem) var(--gutter) 0; }
-  .field :global(img) { display: block; width: 100%; max-width: 90rem; height: auto; margin-inline: auto; }
+  figure { margin: 0; }
+  figure :global(img) { display: block; width: 100%; height: auto; border-radius: 10px; outline: 1px solid var(--edge); outline-offset: -1px; }
+  figure :global(.narrow) { display: none; }
+  figcaption { margin-top: 0.75rem; font-size: 0.875rem; color: var(--ink-2); }
+  .docs { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 2rem 3rem; padding-block: clamp(2.5rem, 6vw, 4.5rem); }
+  h2 { margin: 0 0 0.5rem; font-size: 0.9375rem; font-weight: 400; color: var(--ink-2); }
+  ul { margin: 0; padding: 0; list-style: none; }
+  li a { display: inline-block; padding-block: 0.25rem; text-decoration: none; }
+  li a:hover { text-decoration: underline; }
+  @media (max-width: 40rem) {
+    .install code { white-space: normal; }
+    figure:has(:global(.narrow)) :global(.wide) { display: none; }
+    figure :global(.narrow) { display: block; }
+  }
 </style>
