@@ -1,3 +1,14 @@
+/* A faint dot grid above the list. Text clears the dots around it, or they read as punctuation. */
+body { position: relative; }
+body::before {
+  content: ""; position: absolute; inset: 0 0 auto; height: 15rem; z-index: -1; pointer-events: none;
+  background: radial-gradient(circle, var(--dot) 1px, transparent 1.5px) 50% 0 / 1.5rem 1.5rem;
+  mask-image: linear-gradient(#000 45%, transparent);
+}
+.bar a, .top > * { width: fit-content; background: var(--paper); box-shadow: 0 0 0 .3rem var(--paper); }
+:root { --dot: rgb(0 0 0 / .16); }
+:root[data-theme="dark"] { --dot: rgb(255 255 255 / .14); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) { --dot: rgb(255 255 255 / .14); } }
 .home { font-weight: 600; }
 .top { padding-block: clamp(2rem, 5vw, 4rem) clamp(2rem, 4vw, 3rem); }
 .top p { font-size: clamp(1.625rem, 1.35rem + 1.1vw, 2.125rem); font-weight: 500; line-height: 1.2; letter-spacing: -.02em; color: var(--ink-2); }

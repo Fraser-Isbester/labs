@@ -26,7 +26,7 @@ export const TOOLS = [
   },
   {
     slug: "scry",
-    description: "A terminal UI for one or many Kubernetes clusters.",
+    description: "A Kubernetes ops agent harness.",
     served: "soon",
     accent: ["#6d3fa6", "#c6a5f2"],
   },
@@ -62,7 +62,7 @@ export const TOOLS = [
   },
   {
     slug: "pickleball",
-    description: "Balanced tournament rounds for any number of players.",
+    description: "Pickleball tournament planning. With love, to my mother-in-law.",
     served: "pages",
     spa: true,
     accent: ["#3f6b12", "#a9cf6f"],
