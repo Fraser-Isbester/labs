@@ -23,6 +23,7 @@ jobs:
           cache: 'npm'
       - run: npm ci
       - run: npm run typecheck
+      - run: npm test
       - name: Dry-run the labs Worker
         run: npx wrangler deploy --dry-run
       - name: Dry-run the apex splash Worker

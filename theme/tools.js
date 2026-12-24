@@ -1,0 +1,70 @@
+// The one list of tools. The /labs landing page and every tool's own site read it.
+// Adding a tool is an edit here, on purpose: nothing is discovered.
+//
+// served  "worker"  the tool has its own Worker on /labs/<slug>*, which wins over this one
+//         "pages"   this Worker proxies the tool's GitHub Pages build
+//         "soon"    no site yet: listed, not linked
+// spa     a proxied app that does its own routing: unknown pages get its index.html
+// accent  link and mark colour, [on light, on dark]; both must reach 4.5:1 on the page
+
+/**
+ * @typedef {object} Tool
+ * @property {string} slug
+ * @property {string} description
+ * @property {"worker" | "pages" | "soon"} served
+ * @property {boolean} [spa]
+ * @property {[light: string, dark: string]} accent
+ */
+
+/** @type {Tool[]} */
+export const TOOLS = [
+  {
+    slug: "cgraph",
+    description: "See which code is changing, from git history.",
+    served: "worker",
+    accent: ["#b8430a", "#ff8a4a"],
+  },
+  {
+    slug: "scry",
+    description: "A Kubernetes ops agent harness.",
+    served: "soon",
+    accent: ["#6d3fa6", "#c6a5f2"],
+  },
+  {
+    slug: "tusk",
+    description: "A terminal UI for monitoring PostgreSQL.",
+    served: "pages",
+    accent: ["#2a5caa", "#8db8f2"],
+  },
+  {
+    slug: "writ",
+    description: "Code review and a merge queue for people and agents.",
+    served: "soon",
+    accent: ["#a3243b", "#f394a2"],
+  },
+  {
+    slug: "inferenced",
+    description: "Track and limit what coding agents spend.",
+    served: "pages",
+    accent: ["#0b6b66", "#5fcbc2"],
+  },
+  {
+    slug: "cloudsql-autoscaler",
+    description: "Scale Cloud SQL instances with their load.",
+    served: "pages",
+    accent: ["#855600", "#ecbc4f"],
+  },
+  {
+    slug: "airspace",
+    description: "United States airspace in 3D, from FAA, NOAA and USGS data.",
+    served: "worker",
+    accent: ["#ad1f6c", "#f48dc1"],
+  },
+  {
+    slug: "pickleball",
+    description: "Pickleball tournament planning. With love, to my mother-in-law.",
+    served: "pages",
+    spa: true,
+    accent: ["#3f6b12", "#a9cf6f"],
+  },
+];

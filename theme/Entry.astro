@@ -1,0 +1,132 @@
+---
+// A tool's front page: its name, one sentence, how to install it, and one real screenshot.
+// If something needs explaining, it is a docs page.
+//
+//   title     the sentence. What the tool is or does, in plain words
+//   install   the command that installs it
+//   start     the docs page to begin with, relative to the site root
+//   image     the picture for link previews
+//   slots     default: one short paragraph. "picture": a screenshot of the running tool, never a
+//             drawing of it; give an image the class "wide" or "narrow" to show it only on
+//             large or small screens. "caption": what the screenshot shows
+import "./font.css";
+import "./base.css";
+import "./page.css";
+import { getCollection } from "astro:content";
+import { tool } from "virtual:labs/tool";
+import Crumb from "./Crumb.astro";
+
+const { title, install, start = "start/", image } = Astro.props;
+const root = `/labs/${tool.slug}/`;
+const heading = `${tool.slug}: ${title.replace(/\.$/, "")}`;
+
+// The docs index is the sidebar, so it never needs writing.
+const titles = new Map((await getCollection("docs")).map((page) => [page.id, page.data.title]));
+const groups = tool.sidebar
+  .filter((group) => Array.isArray(group.items))
+  .map(({ label, items }) => ({
+    label,
+    pages: items
+      .map((item) => (typeof item === "string" ? { slug: item } : item))
+      .filter((item) => item.slug)
+      .map((item) => ({ href: `${root}${item.slug}/`, title: item.label ?? titles.get(item.slug) })),
+  }));
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{heading}</title>
+    <meta name="description" content={tool.description} />
+    <link rel="canonical" href={new URL(root, Astro.site)} />
+    <link rel="icon" href={`${root}favicon.svg`} type="image/svg+xml" />
+    <meta property="og:title" content={heading} />
+    <meta property="og:description" content={tool.description} />
+    {image && <meta property="og:image" content={new URL(image, Astro.site)} />}
+    <meta name="twitter:card" content={image ? "summary_large_image" : "summary"} />
+    <style is:inline set:html={tool.css} />
+    {/* The docs' theme choice holds here too; without one, the system decides. */}
+    <script is:inline>
+      try {
+        const theme = localStorage.getItem("starlight-theme");
+        if (theme) document.documentElement.dataset.theme = theme;
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <header class="bar">
+      <Crumb {tool} />
+      <nav>
+        <a href={root + start}>Docs</a>
+        <a href={tool.repo}>GitHub</a>
+      </nav>
+    </header>
+
+    <main>
+      <div class="pitch">
+        <h1><span translate="no">{tool.slug}</span> <span class="what">{title}</span></h1>
+        <div class="how">
+          <div class="lede"><slot /></div>
+          <div class="install">
+            <code>{install}</code>
+            <button type="button" data-copy={install}>Copy</button>
+          </div>
+        </div>
+      </div>
+      <figure>
+        <slot name="picture" />
+        {Astro.slots.has("caption") && <figcaption><slot name="caption" /></figcaption>}
+      </figure>
+      <nav class="docs" aria-label="Documentation">
+        {groups.map(({ label, pages }) => (
+          <div>
+            <h2>{label}</h2>
+            <ul>{pages.map((page) => <li><a href={page.href}>{page.title}</a></li>)}</ul>
+          </div>
+        ))}
+      </nav>
+    </main>
+
+    <script>
+      const button = document.querySelector<HTMLButtonElement>("[data-copy]")!;
+      button.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(button.dataset.copy!);
+          button.textContent = "Copied";
+        } catch {
+          getSelection()?.selectAllChildren(button.previousElementSibling!);
+          button.textContent = "Selected";
+        }
+        setTimeout(() => (button.textContent = "Copy"), 1600);
+      });
+    </script>
+  </body>
+</html>
+
+<style>
+  .pitch { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 1.5rem 3rem; padding-block: clamp(2rem, 5vw, 4rem) clamp(2rem, 4vw, 3rem); }
+  h1 span { display: block; }
+  .what { max-width: 22ch; color: var(--ink-2); font-weight: 500; }
+  .how { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; justify-items: start; align-content: end; }
+  .lede { max-width: 32rem; color: var(--ink-2); text-wrap: pretty; }
+  .install { display: flex; max-width: 100%; border: 1px solid var(--rule); border-radius: 8px; }
+  .install code { overflow-x: auto; padding: 0.7rem 0 0.7rem 0.9rem; font: 0.875rem/1.5 var(--mono); white-space: nowrap; }
+  .install button { flex: none; min-width: 5.25rem; min-height: 2.75rem; padding-inline: 0.9rem; border: 0; border-radius: 7px; background: none; color: var(--ink-2); font: 0.875rem var(--sans); cursor: pointer; }
+  .install button:hover { color: var(--ink); }
+  figure { margin: 0; }
+  figure :global(img) { display: block; width: 100%; height: auto; border-radius: 10px; outline: 1px solid var(--edge); outline-offset: -1px; }
+  figure :global(.narrow) { display: none; }
+  figcaption { margin-top: 0.75rem; font-size: 0.875rem; color: var(--ink-2); }
+  .docs { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 2rem 3rem; padding-block: clamp(2.5rem, 6vw, 4.5rem); }
+  h2 { margin: 0 0 0.5rem; font-size: 0.9375rem; font-weight: 400; color: var(--ink-2); }
+  ul { margin: 0; padding: 0; list-style: none; }
+  li a { display: inline-block; padding-block: 0.25rem; text-decoration: none; }
+  li a:hover { text-decoration: underline; }
+  @media (max-width: 40rem) {
+    .install code { white-space: normal; }
+    figure:has(:global(.narrow)) :global(.wide) { display: none; }
+    figure :global(.narrow) { display: block; }
+  }
+</style>

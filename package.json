@@ -1,10 +1,37 @@
 {
   "name": "labs",
+  "version": "1.0.0",
   "private": true,
+  "type": "module",
+  "exports": {
+    "./theme": "./theme/index.js",
+    "./theme/tools": "./theme/tools.js",
+    "./theme/*": "./theme/*"
+  },
+  "files": [
+    "theme"
+  ],
+  "bin": {
+    "labs-links": "theme/bin/links.js",
+    "labs-cli-docs": "theme/bin/cli-docs.js"
+  },
   "scripts": {
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "node --test theme/bin/*.test.js"
+  },
+  "peerDependencies": {
+    "@astrojs/starlight": ">=0.43",
+    "astro": ">=7"
+  },
+  "peerDependenciesMeta": {
+    "@astrojs/starlight": {
+      "optional": true
+    },
+    "astro": {
+      "optional": true
+    }
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^4.0.0",
