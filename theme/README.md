@@ -14,6 +14,13 @@ Working example: [cgraph's `site/`](https://github.com/Fraser-Isbester/cgraph/tr
 The tool's name, one sentence, one short paragraph, one install command and one screenshot. The links
 into the docs come from the sidebar. If something needs explaining, it is a docs page.
 
+`Entry.astro` lists its props at the top. `description` replaces the tool's line from `tools.js` in
+search results and link previews. Pass `image` what `getImage()` returned, not only its `src`, and
+previews also get the picture's size; `imageAlt` says what it shows.
+
+In an `.astro` file, keep a word and the inline element beside it on one line. A line break between
+them drops the space in the built page: `Run` and `<code>` on two lines come out as `Run<code>`.
+
 ## Screenshots
 
 Every picture of a tool is a capture of the tool running. Never redraw an interface in HTML, SVG or
@@ -24,7 +31,20 @@ dark on the light page too.
   command. cgraph's is [`e2e/screenshots.mjs`](https://github.com/Fraser-Isbester/cgraph/blob/main/e2e/screenshots.mjs);
   for a terminal tool, use a [VHS](https://github.com/charmbracelet/vhs) tape.
 - Capture at the size it is shown, at 2x. If the tool is unreadable shrunk to a phone, take a second
-  one in a small window and mark them `class="wide"` and `class="narrow"`.
+  one in a small window and put both in one `<picture>`, so that a browser downloads only the one it
+  shows and the image can be eager:
+
+  ```astro
+  <picture slot="picture">
+    <source media="(max-width: 40rem)" srcset={narrow.srcSet.attribute} sizes="95vw" width={phone.width} height={phone.height} />
+    <img src={wide.src} srcset={wide.srcSet.attribute} sizes="(max-width: 74rem) 95vw, 72rem"
+      width={shot.width} height={shot.height} alt={alt} loading="eager" fetchpriority="high" decoding="async" />
+  </picture>
+  ```
+
+  `shot` and `phone` are the imported captures, and `wide` and `narrow` are what `getImage()`
+  returned for them. Two images marked `class="wide"` and
+  `class="narrow"` still work, but both are downloaded when they are eager.
 - Say what it shows in the caption, and say so if the data is simulated.
 
 ## Add a site to a tool
