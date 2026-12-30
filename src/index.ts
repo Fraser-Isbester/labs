@@ -20,16 +20,10 @@ export default {
     if (path === "/") return Response.redirect(`${url.origin}/labs`, 301);
     if (path === "/labs" || path === "/labs/") return html(request, landing());
     if (path === "/robots.txt") {
-      return new Response("User-agent: *\nAllow: /\n", {
-        headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=3600", ...NOSNIFF },
-      });
+      return fixed(request, "User-agent: *\nAllow: /\n", "text/plain; charset=utf-8", 3600);
     }
-    if (path === FONT_PATH) {
-      // The path carries no content hash, so the lifetime stays short of immutable.
-      return new Response(font, {
-        headers: { "Content-Type": "font/woff2", "Cache-Control": "public, max-age=604800", ...NOSNIFF },
-      });
-    }
+    // The path carries no content hash, so the lifetime stays short of immutable.
+    if (path === FONT_PATH) return fixed(request, font, "font/woff2", 604800);
 
     const [, inLabs, slug, rest] = path.match(/^(\/labs)?\/([^/]+)(\/.*)?$/) ?? [];
     const tool = TOOLS.find((t) => t.slug === slug);
@@ -50,6 +44,14 @@ function readOnly(request: Request): boolean {
 
 function methodNotAllowed(): Response {
   return new Response(null, { status: 405, headers: { Allow: "GET, HEAD" } });
+}
+
+/** A body that never varies, for GET and HEAD only. */
+function fixed(request: Request, body: BodyInit, type: string, maxAge: number): Response {
+  if (!readOnly(request)) return methodNotAllowed();
+  return new Response(request.method === "HEAD" ? null : body, {
+    headers: { "Content-Type": type, "Cache-Control": `public, max-age=${maxAge}`, ...NOSNIFF },
+  });
 }
 
 function html(request: Request, body: string, status = 200): Response {
