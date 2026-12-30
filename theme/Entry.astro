@@ -2,13 +2,18 @@
 // A tool's front page: its name, one sentence, how to install it, and one real screenshot.
 // If something needs explaining, it is a docs page.
 //
-//   title     the sentence. What the tool is or does, in plain words
-//   install   the command that installs it
-//   start     the docs page to begin with, relative to the site root
-//   image     the picture for link previews
-//   slots     default: one short paragraph. "picture": a screenshot of the running tool, never a
-//             drawing of it; give an image the class "wide" or "narrow" to show it only on
-//             large or small screens. "caption": what the screenshot shows
+//   title        the sentence. What the tool is or does, in plain words
+//   description  for search results and link previews. Defaults to the tool's line in tools.js
+//   install      the command that installs it
+//   start        the docs page to begin with, relative to the site root
+//   image        the picture for link previews: its URL, or what getImage() returned, which
+//                also tells previews its size
+//   imageAlt     what that picture shows
+//   slots        default: one short paragraph. "picture": a screenshot of the running tool,
+//                never a drawing of it. For a second capture on phones use one <picture> with
+//                a <source media="(max-width: 40rem)">, so only one is downloaded; the
+//                classes "wide" and "narrow" on two images still work but fetch both when
+//                eager. "caption": what the screenshot shows
 import "./font.css";
 import "./base.css";
 import "./page.css";
@@ -16,8 +21,15 @@ import { getCollection } from "astro:content";
 import { tool } from "virtual:labs/tool";
 import Crumb from "./Crumb.astro";
 
-const { title, install, start = "start/", image } = Astro.props;
+const { title, description = tool.description, install, start = "start/", image, imageAlt } = Astro.props;
 const root = `/labs/${tool.slug}/`;
+const canonical = new URL(root, Astro.site);
+// getImage() keeps the size under `attributes`; an imported image has it beside `src`.
+const card =
+  typeof image === "string"
+    ? { src: image }
+    : image && { src: image.src, width: image.attributes?.width ?? image.width, height: image.attributes?.height ?? image.height };
+const cardUrl = card && new URL(card.src, Astro.site);
 const heading = `${tool.slug}: ${title.replace(/\.$/, "")}`;
 
 // The docs index is the sidebar, so it never needs writing.
@@ -39,13 +51,20 @@ const groups = tool.sidebar
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{heading}</title>
-    <meta name="description" content={tool.description} />
-    <link rel="canonical" href={new URL(root, Astro.site)} />
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
     <link rel="icon" href={`${root}favicon.svg`} type="image/svg+xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
     <meta property="og:title" content={heading} />
-    <meta property="og:description" content={tool.description} />
-    {image && <meta property="og:image" content={new URL(image, Astro.site)} />}
-    <meta name="twitter:card" content={image ? "summary_large_image" : "summary"} />
+    <meta property="og:description" content={description} />
+    {card && <meta property="og:image" content={cardUrl} />}
+    {card?.width && <meta property="og:image:width" content={card.width} />}
+    {card?.height && <meta property="og:image:height" content={card.height} />}
+    {card && imageAlt && <meta property="og:image:alt" content={imageAlt} />}
+    <meta name="twitter:card" content={card ? "summary_large_image" : "summary"} />
+    {card && <meta name="twitter:image" content={cardUrl} />}
+    {card && imageAlt && <meta name="twitter:image:alt" content={imageAlt} />}
     <style is:inline set:html={tool.css} />
     {/* The docs' theme choice holds here too; without one, the system decides. */}
     <script is:inline>
@@ -71,7 +90,7 @@ const groups = tool.sidebar
           <div class="lede"><slot /></div>
           <div class="install">
             <code>{install}</code>
-            <button type="button" data-copy={install}>Copy</button>
+            <button type="button" data-copy={install} aria-live="polite">Copy</button>
           </div>
         </div>
       </div>
@@ -114,7 +133,11 @@ const groups = tool.sidebar
   .install { display: flex; max-width: 100%; border: 1px solid var(--rule); border-radius: 8px; }
   .install code { overflow-x: auto; padding: 0.7rem 0 0.7rem 0.9rem; font: 0.875rem/1.5 var(--mono); white-space: nowrap; }
   .install button { flex: none; min-width: 5.25rem; min-height: 2.75rem; padding-inline: 0.9rem; border: 0; border-radius: 7px; background: none; color: var(--ink-2); font: 0.875rem var(--sans); cursor: pointer; }
+  .install button { transition: color 150ms ease-out, background-color 150ms ease-out; }
   .install button:hover { color: var(--ink); }
+  .install button:active { background: var(--wash); }
+  .install button:focus-visible { outline-offset: -2px; }
+  .install code:focus-visible { outline-offset: -2px; border-radius: 7px; }
   figure { margin: 0; }
   figure :global(img) { display: block; width: 100%; height: auto; border-radius: 10px; outline: 1px solid var(--edge); outline-offset: -1px; }
   figure :global(.narrow) { display: none; }
@@ -124,8 +147,10 @@ const groups = tool.sidebar
   ul { margin: 0; padding: 0; list-style: none; }
   li a { display: inline-block; padding-block: 0.25rem; text-decoration: none; }
   li a:hover { text-decoration: underline; }
+  li a:focus-visible { border-radius: 2px; }
+  @media (pointer: coarse) { li a { padding-block: 0.5rem; } }
   @media (max-width: 40rem) {
-    .install code { white-space: normal; }
+    .install code { white-space: normal; overflow-wrap: anywhere; }
     figure:has(:global(.narrow)) :global(.wide) { display: none; }
     figure :global(.narrow) { display: block; }
   }
