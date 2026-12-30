@@ -71,7 +71,7 @@ const groups = tool.sidebar
           <div class="lede"><slot /></div>
           <div class="install">
             <code>{install}</code>
-            <button type="button" data-copy={install}>Copy</button>
+            <button type="button" data-copy={install} aria-live="polite">Copy</button>
           </div>
         </div>
       </div>
@@ -114,7 +114,11 @@ const groups = tool.sidebar
   .install { display: flex; max-width: 100%; border: 1px solid var(--rule); border-radius: 8px; }
   .install code { overflow-x: auto; padding: 0.7rem 0 0.7rem 0.9rem; font: 0.875rem/1.5 var(--mono); white-space: nowrap; }
   .install button { flex: none; min-width: 5.25rem; min-height: 2.75rem; padding-inline: 0.9rem; border: 0; border-radius: 7px; background: none; color: var(--ink-2); font: 0.875rem var(--sans); cursor: pointer; }
+  .install button { transition: color 150ms ease-out, background-color 150ms ease-out; }
   .install button:hover { color: var(--ink); }
+  .install button:active { background: var(--wash); }
+  .install button:focus-visible { outline-offset: -2px; }
+  .install code:focus-visible { outline-offset: -2px; border-radius: 7px; }
   figure { margin: 0; }
   figure :global(img) { display: block; width: 100%; height: auto; border-radius: 10px; outline: 1px solid var(--edge); outline-offset: -1px; }
   figure :global(.narrow) { display: none; }
@@ -124,8 +128,11 @@ const groups = tool.sidebar
   ul { margin: 0; padding: 0; list-style: none; }
   li a { display: inline-block; padding-block: 0.25rem; text-decoration: none; }
   li a:hover { text-decoration: underline; }
+  li a:focus-visible { border-radius: 2px; }
+  @media (pointer: coarse) { li a { padding-block: 0.5rem; } }
   @media (max-width: 40rem) {
-    .install code { white-space: normal; }
+    .install code { white-space: normal; overflow-wrap: anywhere; }
+    .install { width: 100%; justify-content: space-between; }
     figure:has(:global(.narrow)) :global(.wide) { display: none; }
     figure :global(.narrow) { display: block; }
   }

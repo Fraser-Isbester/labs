@@ -10,3 +10,10 @@ p { margin: 0; }
 .bar a:hover { text-decoration: underline; }
 .bar nav { display: flex; gap: 1.5rem; }
 main { padding-inline: var(--gutter); }
+body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+a { transition: color .15s ease-out, text-decoration-color .15s ease-out; }
+img { max-width: 100%; height: auto; }
+@media print {
+  .bar nav, .install button { display: none; }
+  a { text-decoration: none; }
+}

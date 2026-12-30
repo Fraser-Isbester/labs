@@ -49,3 +49,29 @@ h1, .sl-markdown-content :is(h2, h3, h4) { letter-spacing: -.015em; text-wrap: b
 /* A flag or command name in a table stays in one piece. */
 .sl-markdown-content :is(th, td:first-child) code { white-space: nowrap; }
 .sl-markdown-content img { border-radius: 8px; outline: 1px solid var(--edge); outline-offset: -1px; }
+
+/* Keyboard focus is always visible, in the tool's accent. */
+:focus-visible { outline: 2px solid var(--accent, currentColor); outline-offset: 2px; }
+
+/* Reading: even line breaks, nothing wider than a phone, figures that line up in tables. */
+body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+.sl-markdown-content :is(p, li, dd, blockquote, figcaption) { text-wrap: pretty; }
+.sl-markdown-content :is(p, li, dd, td, th) { overflow-wrap: break-word; }
+.sl-markdown-content :is(h2, h3, h4, h5, h6) { scroll-margin-top: .75rem; }
+.sl-markdown-content img { max-width: 100%; height: auto; }
+.sl-markdown-content table { display: block; max-width: 100%; overflow-x: auto; font-variant-numeric: tabular-nums; }
+.sl-markdown-content pre { max-width: 100%; overflow-x: auto; }
+.sl-markdown-content a, .sidebar-content a, .right-sidebar a, .pagination-links a {
+  transition: color .15s ease-out, text-decoration-color .15s ease-out, border-color .15s ease-out;
+}
+
+/* On paper: the page itself, without the navigation around it. */
+@media print {
+  header.header, nav.sidebar, .right-sidebar-container, mobile-starlight-toc, starlight-menu-button,
+  .pagination-links, site-search, starlight-theme-select { display: none !important; }
+  .main-frame { padding: 0 !important; }
+  .sl-markdown-content a { color: inherit; text-decoration: underline; }
+  .sl-markdown-content :is(pre, table, img, figure, blockquote) { break-inside: avoid; }
+  .sl-markdown-content :is(h2, h3, h4) { break-after: avoid; }
+  .sl-markdown-content pre { white-space: pre-wrap; overflow: visible; }
+}

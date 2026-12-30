@@ -33,3 +33,29 @@
     color-scheme: dark;
   }
 }
+
+/* Selected text takes a tint of the tool's accent; the text keeps its own colour. */
+::selection { background: color-mix(in oklab, var(--accent, Highlight) 24%, transparent); }
+
+/* Anyone who asked for less motion gets none: no transitions, no smooth scrolling. */
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Paper is white and ink is black, whichever theme was on screen. */
+@media print {
+  :root, :root[data-theme="dark"], :root:not([data-theme]) {
+    --paper: #fff;
+    --ink: #000;
+    --ink-2: #3a3d42;
+    --rule: #b9bbbf;
+    --wash: #f4f4f5;
+    --edge: rgb(0 0 0 / .2);
+    color-scheme: light;
+  }
+}
